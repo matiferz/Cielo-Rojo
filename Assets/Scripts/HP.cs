@@ -1,52 +1,49 @@
+
 using UnityEngine;
 
 public class HP : MonoBehaviour
 {
-    [SerializeField] private float HPAmount; // Variable de cantidad de puntos de salud, que se irá actualizando
-    [SerializeField] private float MaxHP; // Variable de cantidad máxima de puntos de salud
-    [SerializeField] private HPBar hpbar; // Referencia a la clase HPBar que construiremos a la par
+    [SerializeField] private float HPAmount;
+    [SerializeField] private float MaxHP;
+    [SerializeField] private HPBar hpbar;
 
-    // Referencia al script que controla el parpadeo del Player
     private PlayerDamageFlash damageFlash;
-    public AudioSource audioSource;
-    public AudioClip clipDanio;
 
-    // NUEVO: Variable para asignar el panel de Game Over
     public GameObject pantallaGameOver;
 
     private void Start()
     {
-        HPAmount = MaxHP; // Inicializamos la variable HPAmount con el valor máximo
+        HPAmount = MaxHP;
 
-        HPBar.Instance.InitializeHPBar(HPAmount); // Inicializamos la barra visual
+        HPBar.Instance.InitializeHPBar(HPAmount);
 
-        // Obtenemos el componente PlayerDamageFlash del avión
         damageFlash = GetComponent<PlayerDamageFlash>();
     }
 
-    public void TakeDamage(int damage) // Código para recibir daño
+    public void TakeDamage(int damage)
     {
-        HPAmount -= damage; // Restamos la salud
+        HPAmount -= damage;
 
-        HPBar.Instance.ChangeCurrentHP(HPAmount); // Actualizamos la interfaz
+        HPBar.Instance.ChangeCurrentHP(HPAmount);
 
-        // Reproducimos el sonido de recibir daño
-        audioSource.PlayOneShot(clipDanio);
+        // Sonido de daño mediante el Singleton
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ReproducirDanio();
+        }
 
-        
         if (damageFlash != null)
         {
             damageFlash.Parpadear();
         }
 
-        
         if (HPAmount <= 0)
         {
             Die();
         }
     }
 
-    public void GainHealth(int health) // Código para ganar salud
+    public void GainHealth(int health)
     {
         HPAmount += health;
         HPBar.Instance.ChangeCurrentHP(HPAmount);
@@ -56,10 +53,10 @@ public class HP : MonoBehaviour
     {
         if (pantallaGameOver != null)
         {
-            pantallaGameOver.SetActive(true); // Enciende la pantalla de Game Over
+            pantallaGameOver.SetActive(true);
         }
 
-        Time.timeScale = 0f; // Congela el tiempo para que los enemigos y el fondo paren
-        Destroy(gameObject); // Destruye el objeto del Player
+        Time.timeScale = 0f;
+        Destroy(gameObject);
     }
 }
